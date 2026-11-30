@@ -13,14 +13,14 @@ import {
   daftarPeminjaman,
 } from "./data";
 
-// Mengimpor modul readline untuk membaca input di fungsi Create
+// Mengimpor Modul readline untuk membaca input di fungsi Create
 import * as readline from "readline/promises";
 
 // ============================================================
 // FUNGSI PERHITUNGAN (PARAMETER DAN RETURN TYPE JELAS)
 // ============================================================
 
-// Fungsi (ada parameter + return number): menghitung denda keterlambatan
+// Fungsi (ada parameter + return number): Menghitung denda keterlambatan
 export function hitungDenda(hariTerlambat: number, status: StatusPinjam): number {
   let denda: number = 0; // let karena nilainya berubah-ubah
 
@@ -38,13 +38,13 @@ export function hitungDenda(hariTerlambat: number, status: StatusPinjam): number
   return denda;
 }
 
-// Fungsi (ada 2 parameter + return number): menghitung total hari buku berada di peminjam
+// Fungsi (ada 2 parameter + return number): Menghitung total hari buku berada di peminjam
 // (disiapkan untuk fitur Read pada Progress 4)
 export function hitungTotalHariPinjam(lamaPinjam: number, hariTerlambat: number): number {
   return lamaPinjam + hariTerlambat; // aritmatika + (penjumlahan)
 }
 
-// Fungsi (ada parameter + return string): mengubah jumlah hari menjadi teks minggu dan hari
+// Fungsi (ada parameter + return string): Mengubah jumlah hari menjadi teks minggu dan hari
 // (disiapkan untuk fitur Read pada Progress 4)
 export function formatKeterlambatan(hari: number): string {
   // Jika jumlah hari negatif, data dianggap tidak valid
@@ -60,7 +60,7 @@ export function formatKeterlambatan(hari: number): string {
 // FUNGSI VALIDASI
 // ============================================================
 
-// Fungsi (ada parameter + return boolean): memeriksa apakah input menu valid
+// Fungsi (ada parameter + return boolean): Memeriksa apakah input menu valid
 export function validasiPilihan(input: string): boolean {
   // Jika input kosong (setelah spasi dibuang), pilihan tidak valid
   if (input.trim() === "") {
