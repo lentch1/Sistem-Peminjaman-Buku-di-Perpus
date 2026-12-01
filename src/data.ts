@@ -1,5 +1,5 @@
 // ============================================================
-// FILE 1 - DATA: Struktur Data, Konstanta, dan Data Awal (Seed)
+// FILE 1 - DATA: Struktur Data, Konstanta, dan Data Awal 
 // ============================================================
 
 // Tipe khusus untuk status peminjaman (hanya boleh dua nilai ini)
