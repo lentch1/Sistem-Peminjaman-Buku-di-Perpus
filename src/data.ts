@@ -22,6 +22,13 @@ export const TARIF_DENDA_PER_HARI: number = 1000; // denda Rp1.000 per hari terl
 export const BATAS_DENDA_BERAT: number = 7;       // lebih dari 7 hari dianggap terlambat berat
 export const JUMLAH_MENU: number = 5;             // jumlah fitur utama (1 sampai 5)
 
+// ============================================================
+// [PROGRESS 4] Konstanta Fitur Read & Penanganan Data Kosong
+// ============================================================
+export const JUMLAH_SUBMENU_READ: number = 2; // jumlah pilihan sub-menu Read (1 sampai 2)
+export const PESAN_DATA_KOSONG: string =
+  "\n[INFO] Belum ada data peminjaman buku yang tersimpan.";
+
 // Daftar kategori buku yang tersedia (untuk validasi input)
 export const KATEGORI_TERSEDIA: string[] = [
   "Fiksi",

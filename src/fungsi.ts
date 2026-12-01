@@ -9,6 +9,8 @@ import {
   TARIF_DENDA_PER_HARI,
   BATAS_DENDA_BERAT,
   JUMLAH_MENU,
+  JUMLAH_SUBMENU_READ,
+  PESAN_DATA_KOSONG,
   KATEGORI_TERSEDIA,
   daftarPeminjaman,
 } from "./data";
@@ -60,8 +62,12 @@ export function formatKeterlambatan(hari: number): string {
 // FUNGSI VALIDASI
 // ============================================================
 
-// Fungsi (ada parameter + return boolean): Memeriksa apakah input menu valid
-export function validasiPilihan(input: string): boolean {
+// Fungsi pembantu (ada 3 parameter + return boolean): Memeriksa apakah input angka bulat berada pada rentang tertentu
+export function validasiPilihanRentang(
+  input: string,
+  batasBawah: number,
+  batasAtas: number
+): boolean {
   // Jika input kosong (setelah spasi dibuang), pilihan tidak valid
   if (input.trim() === "") {
     return false;
@@ -74,11 +80,16 @@ export function validasiPilihan(input: string): boolean {
     return false;
   }
 
-  // Pilihan valid jika berada di rentang 0 sampai JUMLAH_MENU (if dengan 2 kondisi, operator &&)
-  if (angka >= 0 && angka <= JUMLAH_MENU) {
+  // Pilihan valid jika berada di rentang batasBawah sampai batasAtas (operator &&)
+  if (angka >= batasBawah && angka <= batasAtas) {
     return true;
   }
   return false;
+}
+
+// Fungsi (ada parameter + return boolean): Memeriksa apakah input menu valid
+export function validasiPilihan(input: string): boolean {
+  return validasiPilihanRentang(input, 0, JUMLAH_MENU);
 }
 
 // Fungsi (ada parameter + return boolean): validasi input teks tidak boleh kosong
@@ -320,5 +331,236 @@ export async function tambahPeminjaman(rl: readline.Interface): Promise<void> {
     console.log(`\n[SUKSES] Data peminjaman #${dataBaru.id} berhasil ditambahkan!`);
   } else {
     console.log("\n[INFO] Penambahan data dibatalkan.");
+  }
+}
+
+// [PROGRESS 4 - Penanganan data kosong & tampil seluruh data dalam tabel
+
+// Fungsi (ada parameter + return boolean): Memeriksa apakah array data kosong
+export function apakahDataKosong(data: Peminjaman[]): boolean {
+  return data.length === 0;
+}
+
+// Fungsi (ada parameter + return boolean): Menangani kondisi data kosong dengan pesan standar
+// Mengembalikan true jika data kosong (agar pemanggil dapat langsung berhenti/kembali)
+export function tanganiDataKosong(data: Peminjaman[]): boolean {
+  if (apakahDataKosong(data)) {
+    console.log(PESAN_DATA_KOSONG);
+    console.log("Silakan tambah data terlebih dahulu melalui menu 1 (Create).");
+    return true;
+  }
+  return false;
+}
+
+// Fungsi pembantu (ada 2 parameter + return string): Memotong teks panjang agar kolom tabel tetap rapi
+function potongTeks(teks: string, panjangMaks: number): string {
+  if (teks.length <= panjangMaks) {
+    return teks;
+  }
+  return teks.slice(0, panjangMaks - 3) + "...";
+}
+
+// Fungsi (ada parameter + void): Menampilkan seluruh data peminjaman dalam bentuk tabel
+export function tampilkanSemuaPeminjaman(data: Peminjaman[]): void {
+  console.log("\n==================== DAFTAR SELURUH PEMINJAMAN ====================");
+
+  // Penanganan data kosong sebelum menampilkan tabel
+  if (tanganiDataKosong(data)) {
+    return;
+  }
+
+  const garisPemisah: string =
+    "+----+--------------------------+--------------+-----------+--------+--------+--------------+------------+";
+  console.log(garisPemisah);
+  console.log(
+    "| " +
+      "ID".padEnd(2) +
+      " | " +
+      "Judul Buku".padEnd(24) +
+      " | " +
+      "Peminjam".padEnd(12) +
+      " | " +
+      "Kategori".padEnd(9) +
+      " | " +
+      "Lama".padEnd(6) +
+      " | " +
+      "Telat".padEnd(6) +
+      " | " +
+      "Status".padEnd(12) +
+      " | " +
+      "Denda".padEnd(10) +
+      " |"
+  );
+  console.log(garisPemisah);
+
+  // Perulangan for...of untuk mencetak setiap baris data peminjaman
+  for (const item of data) {
+    const denda: number = hitungDenda(item.hariTerlambat, item.status);
+    const teksDenda: string = `Rp${denda}`;
+    const teksLama: string = `${item.lamaPinjam} hr`;
+    const teksTelat: string = `${item.hariTerlambat} hr`;
+
+    console.log(
+      "| " +
+        String(item.id).padEnd(2) +
+        " | " +
+        potongTeks(item.judulBuku, 24).padEnd(24) +
+        " | " +
+        potongTeks(item.namaPeminjam, 12).padEnd(12) +
+        " | " +
+        potongTeks(item.kategori, 9).padEnd(9) +
+        " | " +
+        teksLama.padEnd(6) +
+        " | " +
+        teksTelat.padEnd(6) +
+        " | " +
+        item.status.padEnd(12) +
+        " | " +
+        teksDenda.padEnd(10) +
+        " |"
+    );
+  }
+
+  console.log(garisPemisah);
+  console.log(
+    `Total data: ${data.length} transaksi | Total denda berjalan: Rp${hitungTotalDenda(data)}`
+  );
+}
+
+// ------------------------------------------------------------
+// Pencarian data berdasarkan ID & tampil detail lengkap
+
+// Fungsi (ada 2 parameter + return Peminjaman | undefined): Mencari satu data berdasarkan ID
+export function cariPeminjamanById(
+  data: Peminjaman[],
+  id: number
+): Peminjaman | undefined {
+  // Perulangan for...of untuk menelusuri array satu per satu
+  for (const item of data) {
+    if (item.id === id) {
+      return item; // data ditemukan
+    }
+  }
+  return undefined; // data dengan ID tersebut tidak ditemukan
+}
+
+// Fungsi (ada parameter + return string): Menentukan keterangan tingkat keterlambatan
+function keteranganKeterlambatan(item: Peminjaman): string {
+  if (item.hariTerlambat === 0) {
+    return "Tepat waktu";
+  }
+  if (item.hariTerlambat > BATAS_DENDA_BERAT) {
+    return `Terlambat berat (>${BATAS_DENDA_BERAT} hari, tarif denda 2x lipat)`;
+  }
+  return "Terlambat ringan";
+}
+
+// Fungsi (ada parameter + void): Menampilkan detail lengkap satu transaksi peminjaman
+export function tampilkanDetailPeminjaman(item: Peminjaman): void {
+  const totalHari: number = hitungTotalHariPinjam(item.lamaPinjam, item.hariTerlambat);
+  const teksKeterlambatan: string = formatKeterlambatan(item.hariTerlambat);
+  const denda: number = hitungDenda(item.hariTerlambat, item.status);
+
+  console.log("\n---------- DETAIL DATA PEMINJAMAN ----------");
+  console.log(`  ID Peminjaman      : #${item.id}`);
+  console.log(`  Judul Buku         : ${item.judulBuku}`);
+  console.log(`  Penulis            : ${item.penulis}`);
+  console.log(`  Kategori           : ${item.kategori}`);
+  console.log(`  Nama Peminjam      : ${item.namaPeminjam}`);
+  console.log(`  Lama Pinjam        : ${item.lamaPinjam} hari`);
+  console.log(`  Hari Terlambat     : ${item.hariTerlambat} hari (${teksKeterlambatan})`);
+  console.log(`  Total Hari Pinjam  : ${totalHari} hari`);
+  console.log(`  Status             : ${item.status}`);
+  console.log(`  Keterangan         : ${keteranganKeterlambatan(item)}`);
+  console.log(`  Denda              : Rp${denda}`);
+  console.log("--------------------------------------------");
+}
+
+// Fungsi utama Detail by ID (async karena membaca input ID dari pengguna)
+export async function lihatDetailBerdasarkanId(
+  rl: readline.Interface,
+  data: Peminjaman[]
+): Promise<void> {
+  console.log("\n---------- LIHAT DETAIL BERDASARKAN ID ----------");
+
+  // Penanganan data kosong sebelum meminta input ID
+  if (tanganiDataKosong(data)) {
+    return;
+  }
+
+  let idDicari: number = 0;
+  let idValid: boolean = false;
+  while (!idValid) {
+    const inputId: string = await rl.question("Masukkan ID Peminjaman: ");
+    if (!validasiAngkaPositif(inputId)) {
+      console.log("[ERROR] ID harus berupa angka bulat positif (lebih dari 0)!");
+    } else {
+      idDicari = Number(inputId);
+      idValid = true;
+    }
+  }
+
+  const hasil: Peminjaman | undefined = cariPeminjamanById(data, idDicari);
+
+  // Seleksi kondisi: tangani jika ID tidak ditemukan
+  if (hasil === undefined) {
+    console.log(`\n[INFO] Data peminjaman dengan ID #${idDicari} tidak ditemukan.`);
+    return;
+  }
+
+  tampilkanDetailPeminjaman(hasil);
+}
+
+// ------------------------------------------------------------
+// Sub-menu Read & integrasi ke menu utama (src/index.ts)
+
+// Fungsi (ada parameter + return boolean): Memvalidasi pilihan sub-menu Read (0 sampai JUMLAH_SUBMENU_READ)
+export function validasiPilihanSubMenuRead(input: string): boolean {
+  return validasiPilihanRentang(input, 0, JUMLAH_SUBMENU_READ);
+}
+
+// Fungsi (void): Menampilkan daftar pilihan pada sub-menu Read
+export function tampilkanSubMenuRead(): void {
+  console.log("\n---------- MENU LIHAT DATA (READ) ----------");
+  console.log("1. Tampilkan Seluruh Data Peminjaman");
+  console.log("2. Tampilkan Detail Berdasarkan ID");
+  console.log("0. Kembali ke Menu Utama");
+  console.log("--------------------------------------------");
+}
+
+// Fungsi utama Read (async karena menggunakan perulangan sub-menu interaktif)
+export async function lihatPeminjaman(rl: readline.Interface): Promise<void> {
+  // Penanganan data kosong langsung di awal fitur Read
+  if (tanganiDataKosong(daftarPeminjaman)) {
+    return;
+  }
+
+  let diSubMenu: boolean = true;
+
+  // Perulangan while agar pengguna dapat melihat beberapa data sebelum kembali ke menu utama
+  while (diSubMenu) {
+    tampilkanSubMenuRead();
+    const input: string = await rl.question("Pilih sub-menu Read (0-2): ");
+
+    if (!validasiPilihanSubMenuRead(input)) {
+      console.log("\n[ERROR] Pilihan tidak valid! Masukkan angka 0 sampai 2.");
+      continue;
+    }
+
+    const pilihan: number = Number(input);
+
+    switch (pilihan) {
+      case 1:
+        tampilkanSemuaPeminjaman(daftarPeminjaman);
+        break;
+      case 2:
+        await lihatDetailBerdasarkanId(rl, daftarPeminjaman);
+        break;
+      case 0:
+        diSubMenu = false;
+        break;
+      default:
+        console.log("\n[ERROR] Sub-menu tidak dikenali.");
+    }
   }
 }
