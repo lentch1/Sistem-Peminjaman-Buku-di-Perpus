@@ -15,6 +15,9 @@ import {
   tampilkanRingkasan,
   tampilkanFiturBelumTersedia,
   tambahPeminjaman,
+  
+  // [PROGRESS 4] Impor fitur Read
+  lihatPeminjaman,
 } from "./fungsi";
 
 // ============================================================
@@ -49,7 +52,8 @@ async function main(): Promise<void> {
         await tambahPeminjaman(rl);
         break;
       case 2:
-        tampilkanFiturBelumTersedia("Lihat Data (Read)", 4);
+        // [PROGRESS 4 - ANGGOTA 3] FITUR READ (Progress 4) - memanggil fungsi dari fungsi.ts
+        await lihatPeminjaman(rl);
         break;
       case 3:
         tampilkanFiturBelumTersedia("Ubah Data (Update)", 5);
