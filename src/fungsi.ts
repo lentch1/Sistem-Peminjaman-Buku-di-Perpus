@@ -12,6 +12,7 @@ import {
   JUMLAH_SUBMENU_READ,
   PESAN_DATA_KOSONG,
   KATEGORI_TERSEDIA,
+  STATUS_TERSEDIA,
   daftarPeminjaman,
 } from "./data";
 
@@ -488,17 +489,7 @@ export async function lihatDetailBerdasarkanId(
     return;
   }
 
-  let idDicari: number = 0;
-  let idValid: boolean = false;
-  while (!idValid) {
-    const inputId: string = await rl.question("Masukkan ID Peminjaman: ");
-    if (!validasiAngkaPositif(inputId)) {
-      console.log("[ERROR] ID harus berupa angka bulat positif (lebih dari 0)!");
-    } else {
-      idDicari = Number(inputId);
-      idValid = true;
-    }
-  }
+  let idDicari: number = await mintaIdValid(rl, "Masukkan ID Peminjaman: ");
 
   const hasil: Peminjaman | undefined = cariPeminjamanById(data, idDicari);
 
@@ -562,5 +553,291 @@ export async function lihatPeminjaman(rl: readline.Interface): Promise<void> {
       default:
         console.log("\n[ERROR] Sub-menu tidak dikenali.");
     }
+  }
+}
+
+// ============================================================
+// FITUR UPDATE & DELETE - Ubah dan Hapus Data (Progress 5)
+// Dibagi menjadi 3 bagian untuk 3 anggota tim:
+//   - [PROGRESS 5 - ANGGOTA 1]: Validasi Update/Delete & Pencarian Indeks (findIndex)
+//   - [PROGRESS 5 - ANGGOTA 2]: Fitur Update (ubahPeminjaman)
+//   - [PROGRESS 5 - ANGGOTA 3]: Fitur Delete (hapusPeminjaman) & Integrasi Menu Utama
+// ============================================================
+
+// ------------------------------------------------------------
+// [PROGRESS 5 - ANGGOTA 1]
+// Tugas: Validasi angka non-negatif, validasi status, input ID valid, dan cariIndeksById
+// ------------------------------------------------------------
+
+// Fungsi (ada parameter + return boolean): Validasi angka bulat >= 0 (untuk hari terlambat)
+export function validasiAngkaNonNegatif(input: string): boolean {
+  if (input.trim() === "") {
+    return false;
+  }
+  const angka: number = Number(input);
+  // Harus berupa angka, bilangan bulat, dan tidak negatif (>= 0)
+  if (Number.isNaN(angka) || !Number.isInteger(angka) || angka < 0) {
+    return false;
+  }
+  return true;
+}
+
+// Fungsi (ada parameter + return boolean): Validasi input status ("Dipinjam"/"Dikembalikan" atau "1"/"2")
+export function validasiStatusPinjam(input: string): boolean {
+  const bersih: string = input.trim().toLowerCase();
+  if (bersih === "1" || bersih === "2") {
+    return true;
+  }
+  for (const status of STATUS_TERSEDIA) {
+    if (status.toLowerCase() === bersih) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Fungsi (ada parameter + return StatusPinjam): Menormalisasi input status menjadi tipe StatusPinjam
+export function normalisasiStatusPinjam(input: string): StatusPinjam {
+  const bersih: string = input.trim().toLowerCase();
+  if (bersih === "1" || bersih === "dipinjam") {
+    return "Dipinjam";
+  }
+  return "Dikembalikan";
+}
+
+// Fungsi (ada 2 parameter + return number): Mencari indeks data di array menggunakan findIndex
+export function cariIndeksById(data: Peminjaman[], id: number): number {
+  return data.findIndex((item: Peminjaman) => item.id === id);
+}
+
+// Fungsi pembantu (async): Meminta input ID bilangan bulat positif secara berulang sampai valid
+export async function mintaIdValid(
+  rl: readline.Interface,
+  pesanPrompt: string
+): Promise<number> {
+  let idValid: boolean = false;
+  let idHasil: number = 0;
+
+  while (!idValid) {
+    const inputId: string = await rl.question(pesanPrompt);
+    if (!validasiAngkaPositif(inputId)) {
+      console.log("[ERROR] ID harus berupa angka bulat positif (lebih dari 0)!");
+    } else {
+      idHasil = Number(inputId);
+      idValid = true;
+    }
+  }
+  return idHasil;
+}
+
+// ------------------------------------------------------------
+// [PROGRESS 5 - ANGGOTA 2]
+// Tugas: Implementasi fitur Update (ubahPeminjaman) dengan melewati kolom kosong
+// ------------------------------------------------------------
+
+// Fungsi pembantu (async): Membaca input teks opsional (Enter = pertahankan nilai lama)
+async function mintaTeksOpsional(
+  rl: readline.Interface,
+  label: string,
+  nilaiLama: string,
+  pesanError: string
+): Promise<string> {
+  while (true) {
+    const input: string = await rl.question(`${label} [${nilaiLama}]: `);
+    if (input === "") {
+      return nilaiLama; // lewati perubahan jika pengguna hanya menekan Enter
+    }
+    if (!validasiTeksWajib(input)) {
+      console.log(pesanError);
+    } else {
+      return input.trim();
+    }
+  }
+}
+
+// Fungsi utama Update (async): Mengubah data peminjaman berdasarkan ID
+export async function ubahPeminjaman(rl: readline.Interface): Promise<void> {
+  console.log("\n---------- UBAH DATA PEMINJAMAN ----------");
+
+  // Penanganan data kosong sebelum mencari ID
+  if (tanganiDataKosong(daftarPeminjaman)) {
+    return;
+  }
+
+  const idDicari: number = await mintaIdValid(rl, "Masukkan ID Peminjaman yang akan diubah: ");
+  const indeks: number = cariIndeksById(daftarPeminjaman, idDicari);
+
+  // Penanganan jika ID tidak ditemukan
+  if (indeks === -1) {
+    console.log(`\n[INFO] Data peminjaman dengan ID #${idDicari} tidak ditemukan.`);
+    return;
+  }
+
+  const dataLama: Peminjaman = daftarPeminjaman[indeks];
+
+  // Tampilkan nilai lama terlebih dahulu sebelum mengubah
+  console.log("\nData saat ini:");
+  tampilkanDetailPeminjaman(dataLama);
+  console.log("Masukkan nilai baru, atau tekan Enter untuk mempertahankan nilai lama.\n");
+
+  // --- Input Judul Buku, Penulis, Kategori, Nama Peminjam ---
+  const judulBaru: string = await mintaTeksOpsional(
+    rl,
+    "Judul Buku",
+    dataLama.judulBuku,
+    "[ERROR] Judul buku tidak boleh hanya berisi spasi!"
+  );
+
+  const penulisBaru: string = await mintaTeksOpsional(
+    rl,
+    "Penulis",
+    dataLama.penulis,
+    "[ERROR] Nama penulis tidak boleh hanya berisi spasi!"
+  );
+
+  tampilkanDaftarKategori();
+  let kategoriBaru: string = dataLama.kategori;
+  let kategoriValid: boolean = false;
+  while (!kategoriValid) {
+    const inputKategori: string = await rl.question(`Kategori [${dataLama.kategori}]: `);
+    if (inputKategori === "") {
+      kategoriValid = true; // pertahankan kategori lama
+    } else if (!validasiKategori(inputKategori)) {
+      console.log("[ERROR] Kategori tidak valid! Pilih dari daftar di atas atau tekan Enter.");
+    } else {
+      kategoriBaru = normalisasiKategori(inputKategori);
+      kategoriValid = true;
+    }
+  }
+
+  const namaPeminjamBaru: string = await mintaTeksOpsional(
+    rl,
+    "Nama Peminjam",
+    dataLama.namaPeminjam,
+    "[ERROR] Nama peminjam tidak boleh hanya berisi spasi!"
+  );
+
+  // --- Input Lama Pinjam (opsional, jika diisi harus angka bulat > 0) ---
+  let lamaPinjamBaru: number = dataLama.lamaPinjam;
+  let lamaValid: boolean = false;
+  while (!lamaValid) {
+    const inputLama: string = await rl.question(`Lama Pinjam (hari) [${dataLama.lamaPinjam}]: `);
+    if (inputLama === "") {
+      lamaValid = true;
+    } else if (!validasiAngkaPositif(inputLama)) {
+      console.log("[ERROR] Lama pinjam harus berupa angka bulat lebih dari 0!");
+    } else {
+      lamaPinjamBaru = Number(inputLama);
+      lamaValid = true;
+    }
+  }
+
+  // --- Input Hari Terlambat (opsional, jika diisi harus angka bulat >= 0) ---
+  let hariTerlambatBaru: number = dataLama.hariTerlambat;
+  let terlambatValid: boolean = false;
+  while (!terlambatValid) {
+    const inputTerlambat: string = await rl.question(
+      `Hari Terlambat [${dataLama.hariTerlambat}]: `
+    );
+    if (inputTerlambat === "") {
+      terlambatValid = true;
+    } else if (!validasiAngkaNonNegatif(inputTerlambat)) {
+      console.log("[ERROR] Hari terlambat harus berupa angka bulat 0 atau lebih!");
+    } else {
+      hariTerlambatBaru = Number(inputTerlambat);
+      terlambatValid = true;
+    }
+  }
+
+  // --- Input Status Peminjaman (opsional, jika diisi harus Dipinjam / Dikembalikan) ---
+  let statusBaru: StatusPinjam = dataLama.status;
+  let statusValid: boolean = false;
+  while (!statusValid) {
+    const inputStatus: string = await rl.question(
+      `Status (1. Dipinjam / 2. Dikembalikan) [${dataLama.status}]: `
+    );
+    if (inputStatus === "") {
+      statusValid = true;
+    } else if (!validasiStatusPinjam(inputStatus)) {
+      console.log("[ERROR] Status tidak valid! Ketik 1, 2, Dipinjam, atau Dikembalikan.");
+    } else {
+      statusBaru = normalisasiStatusPinjam(inputStatus);
+      statusValid = true;
+    }
+  }
+
+  // Bentuk objek hasil pembaruan dengan ID tetap sama
+  const dataBaru: Peminjaman = {
+    id: dataLama.id,
+    judulBuku: judulBaru,
+    penulis: penulisBaru,
+    kategori: kategoriBaru,
+    namaPeminjam: namaPeminjamBaru,
+    lamaPinjam: lamaPinjamBaru,
+    hariTerlambat: hariTerlambatBaru,
+    status: statusBaru,
+  };
+
+  // Simpan perubahan pada indeks yang ditemukan
+  daftarPeminjaman[indeks] = dataBaru;
+  console.log(`\n[SUKSES] Data peminjaman #${dataBaru.id} berhasil diperbarui!`);
+  tampilkanDetailPeminjaman(dataBaru);
+}
+
+// ------------------------------------------------------------
+// [PROGRESS 5 - ANGGOTA 3]
+// Tugas: Implementasi fitur Delete (hapusPeminjaman) dengan konfirmasi Y/N & splice()
+// ------------------------------------------------------------
+
+// Fungsi pembantu (async): Meminta konfirmasi ya/tidak secara tegas (hanya menerima y atau n)
+async function konfirmasiYaTidak(
+  rl: readline.Interface,
+  pertanyaan: string
+): Promise<boolean> {
+  while (true) {
+    const jawaban: string = (await rl.question(pertanyaan)).trim().toLowerCase();
+    if (jawaban === "y") {
+      return true;
+    }
+    if (jawaban === "n") {
+      return false;
+    }
+    console.log("[ERROR] Masukkan huruf 'y' untuk Ya atau 'n' untuk Tidak.");
+  }
+}
+
+// Fungsi utama Delete (async): Menghapus data peminjaman berdasarkan ID dengan konfirmasi Y/N
+export async function hapusPeminjaman(rl: readline.Interface): Promise<void> {
+  console.log("\n---------- HAPUS DATA PEMINJAMAN ----------");
+
+  // Penanganan data kosong sebelum mencari ID
+  if (tanganiDataKosong(daftarPeminjaman)) {
+    return;
+  }
+
+  const idDicari: number = await mintaIdValid(rl, "Masukkan ID Peminjaman yang akan dihapus: ");
+  const indeks: number = cariIndeksById(daftarPeminjaman, idDicari);
+
+  // Penanganan jika ID tidak ditemukan
+  if (indeks === -1) {
+    console.log(`\n[INFO] Data peminjaman dengan ID #${idDicari} tidak ditemukan.`);
+    return;
+  }
+
+  // Tampilkan data yang akan dihapus agar pengguna yakin
+  console.log("\nData yang akan dihapus:");
+  tampilkanDetailPeminjaman(daftarPeminjaman[indeks]);
+
+  const setuju: boolean = await konfirmasiYaTidak(
+    rl,
+    "Apakah Anda yakin ingin menghapus data ini? (y/n): "
+  );
+
+  if (setuju) {
+    // Hapus 1 elemen pada posisi indeks menggunakan metode array splice()
+    daftarPeminjaman.splice(indeks, 1);
+    console.log(`\n[SUKSES] Data peminjaman #${idDicari} berhasil dihapus!`);
+  } else {
+    console.log("\n[INFO] Penghapusan data dibatalkan.");
   }
 }

@@ -40,6 +40,11 @@ export const KATEGORI_TERSEDIA: string[] = [
   "Lainnya",
 ];
 
+// ============================================================
+// [PROGRESS 5 - ANGGOTA 1] Daftar Status Peminjaman Valid (Fitur Update)
+// ============================================================
+export const STATUS_TERSEDIA: StatusPinjam[] = ["Dipinjam", "Dikembalikan"];
+
 // Array penampung seluruh data peminjaman (disimpan di memori)
 // Data awal (seed) berisi 5 data contoh
 export const daftarPeminjaman: Peminjaman[] = [

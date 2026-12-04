@@ -18,6 +18,9 @@ import {
   
   // [PROGRESS 4] Impor fitur Read
   lihatPeminjaman,
+  // [PROGRESS 5 - ANGGOTA 3] Impor fitur Update dan Delete
+  ubahPeminjaman,
+  hapusPeminjaman,
 } from "./fungsi";
 
 // ============================================================
@@ -56,10 +59,12 @@ async function main(): Promise<void> {
         await lihatPeminjaman(rl);
         break;
       case 3:
-        tampilkanFiturBelumTersedia("Ubah Data (Update)", 5);
+        // [PROGRESS 5 - ANGGOTA 3] FITUR UPDATE (Progress 5)
+        await ubahPeminjaman(rl);
         break;
       case 4:
-        tampilkanFiturBelumTersedia("Hapus Data (Delete)", 5);
+        // [PROGRESS 5 - ANGGOTA 3] FITUR DELETE (Progress 5)
+        await hapusPeminjaman(rl);
         break;
       case 5:
         tampilkanFiturBelumTersedia("Cari Data (Search)", 6);
