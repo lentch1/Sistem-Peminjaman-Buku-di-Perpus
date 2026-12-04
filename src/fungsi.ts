@@ -625,7 +625,7 @@ export async function mintaIdValid(
 }
 // ------------------------------------------------------------
 // [PROGRESS 5]
-// Tugas: Implementasi fitur Update (ubahPeminjaman) dengan melewati kolom kosong
+// Implementasi fitur Update (ubahPeminjaman) dengan melewati kolom kosong
 // ------------------------------------------------------------
 
 // Fungsi pembantu (async): Membaca input teks opsional (Enter = pertahankan nilai lama)
