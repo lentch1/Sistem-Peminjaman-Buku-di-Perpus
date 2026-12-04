@@ -834,3 +834,4 @@ export async function hapusPeminjaman(rl: readline.Interface): Promise<void> {
     console.log("\n[INFO] Penghapusan data dibatalkan.");
   }
 }
+
