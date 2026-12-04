@@ -779,7 +779,7 @@ export async function ubahPeminjaman(rl: readline.Interface): Promise<void> {
 
 // ------------------------------------------------------------
 // [PROGRESS 5]
-// Tugas: Implementasi fitur Delete (hapusPeminjaman) dengan konfirmasi Y/N & splice()
+// Implementasi fitur Delete (hapusPeminjaman) dengan konfirmasi Y/N & splice()
 // ------------------------------------------------------------
 
 // Fungsi pembantu (async): Meminta konfirmasi ya/tidak secara tegas (hanya menerima y atau n)
