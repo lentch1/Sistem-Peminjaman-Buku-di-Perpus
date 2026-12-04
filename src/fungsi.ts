@@ -560,7 +560,7 @@ export async function lihatPeminjaman(rl: readline.Interface): Promise<void> {
 // FITUR UPDATE & DELETE - Ubah dan Hapus Data (Progress 5)
 // ------------------------------------------------------------
 // [PROGRESS 5]
-// Tugas: Validasi angka non-negatif, validasi status, input ID valid, dan cariIndeksById
+// Validasi angka non-negatif, validasi status, input ID valid, dan cariIndeksById
 // ------------------------------------------------------------
 
 // Fungsi (ada parameter + return boolean): Validasi angka bulat >= 0 (untuk hari terlambat)
