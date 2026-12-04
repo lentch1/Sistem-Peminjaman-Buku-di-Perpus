@@ -335,7 +335,7 @@ export async function tambahPeminjaman(rl: readline.Interface): Promise<void> {
   }
 }
 
-// [PROGRESS 4 - Penanganan data kosong & tampil seluruh data dalam tabel
+// [PROGRESS 4 - Penanganan Data Kosong & Tampil Seluruh Data dalam Tabel]
 
 // Fungsi (ada parameter + return boolean): Memeriksa apakah array data kosong
 export function apakahDataKosong(data: Peminjaman[]): boolean {
