@@ -558,14 +558,8 @@ export async function lihatPeminjaman(rl: readline.Interface): Promise<void> {
 
 // ============================================================
 // FITUR UPDATE & DELETE - Ubah dan Hapus Data (Progress 5)
-// Dibagi menjadi 3 bagian untuk 3 anggota tim:
-//   - [PROGRESS 5 - ANGGOTA 1]: Validasi Update/Delete & Pencarian Indeks (findIndex)
-//   - [PROGRESS 5 - ANGGOTA 2]: Fitur Update (ubahPeminjaman)
-//   - [PROGRESS 5 - ANGGOTA 3]: Fitur Delete (hapusPeminjaman) & Integrasi Menu Utama
-// ============================================================
-
 // ------------------------------------------------------------
-// [PROGRESS 5 - ANGGOTA 1]
+// [PROGRESS 5]
 // Tugas: Validasi angka non-negatif, validasi status, input ID valid, dan cariIndeksById
 // ------------------------------------------------------------
 
@@ -629,9 +623,8 @@ export async function mintaIdValid(
   }
   return idHasil;
 }
-
 // ------------------------------------------------------------
-// [PROGRESS 5 - ANGGOTA 2]
+// [PROGRESS 5]
 // Tugas: Implementasi fitur Update (ubahPeminjaman) dengan melewati kolom kosong
 // ------------------------------------------------------------
 
@@ -785,7 +778,7 @@ export async function ubahPeminjaman(rl: readline.Interface): Promise<void> {
 }
 
 // ------------------------------------------------------------
-// [PROGRESS 5 - ANGGOTA 3]
+// [PROGRESS 5]
 // Tugas: Implementasi fitur Delete (hapusPeminjaman) dengan konfirmasi Y/N & splice()
 // ------------------------------------------------------------
 
