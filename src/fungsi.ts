@@ -839,15 +839,8 @@ export async function hapusPeminjaman(rl: readline.Interface): Promise<void> {
 
 // ============================================================
 // FITUR SEARCH - Cari Data Peminjaman (Progress 6)
-// Dibagi menjadi 3 bagian untuk 3 anggota tim:
-//   - [PROGRESS 6 - ANGGOTA 1]: Struktur Kriteria, Pencocokan Case-Insensitive, & filter()
-//   - [PROGRESS 6 - ANGGOTA 2]: Antarmuka Input Filter & Tampilan Hasil Search
-//   - [PROGRESS 6 - ANGGOTA 3]: Integrasi Menu Utama (src/index.ts), README, & Laporan
-// ============================================================
-
-// ------------------------------------------------------------
-// [PROGRESS 6 - ANGGOTA 1]
-// Tugas: Fungsi pencocokan kata kunci (case-insensitive) dan penyaringan array dengan filter()
+// [PROGRESS 6 - Khulud
+// Fungsi pencocokan kata kunci (case-insensitive) dan penyaringan array dengan filter()
 // ------------------------------------------------------------
 
 // Fungsi (ada 2 parameter + return boolean): Mencocokkan kata kunci pada judul, penulis, peminjam, atau ID
@@ -885,8 +878,8 @@ export function filterPeminjaman(
 }
 
 // ------------------------------------------------------------
-// [PROGRESS 6 - ANGGOTA 2]
-// Tugas: Fungsi utama Search interaktif (kata kunci + filter kategori & status)
+// [PROGRESS 6 - Adrian]
+// Fungsi utama Search interaktif (kata kunci + filter kategori & status)
 // ------------------------------------------------------------
 
 // Fungsi utama Search (async): Membaca kata kunci & filter lalu menampilkan hasil pencarian

@@ -41,12 +41,12 @@ export const KATEGORI_TERSEDIA: string[] = [
 ];
 
 // ============================================================
-// [PROGRESS 5 - ANGGOTA 1] Daftar Status Peminjaman Valid (Fitur Update)
+// [PROGRESS 5 Daftar Status Peminjaman Valid (Fitur Update)
 // ============================================================
 export const STATUS_TERSEDIA: StatusPinjam[] = ["Dipinjam", "Dikembalikan"];
 
 // ============================================================
-// [PROGRESS 6 - ANGGOTA 1] Struktur Kriteria & Konstanta Fitur Search
+// [PROGRESS 6 Struktur Kriteria & Konstanta Fitur Search
 // ============================================================
 export interface KriteriaPencarian {
   kataKunci: string;              // kata kunci pencarian (judul, penulis, peminjam, atau ID)
