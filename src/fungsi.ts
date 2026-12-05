@@ -6,11 +6,13 @@
 import {
   StatusPinjam,
   Peminjaman,
+  KriteriaPencarian,
   TARIF_DENDA_PER_HARI,
   BATAS_DENDA_BERAT,
   JUMLAH_MENU,
   JUMLAH_SUBMENU_READ,
   PESAN_DATA_KOSONG,
+  PESAN_HASIL_SEARCH_KOSONG,
   KATEGORI_TERSEDIA,
   STATUS_TERSEDIA,
   daftarPeminjaman,
@@ -833,4 +835,132 @@ export async function hapusPeminjaman(rl: readline.Interface): Promise<void> {
   } else {
     console.log("\n[INFO] Penghapusan data dibatalkan.");
   }
+}
+
+// ============================================================
+// FITUR SEARCH - Cari Data Peminjaman (Progress 6)
+// Dibagi menjadi 3 bagian untuk 3 anggota tim:
+//   - [PROGRESS 6 - ANGGOTA 1]: Struktur Kriteria, Pencocokan Case-Insensitive, & filter()
+//   - [PROGRESS 6 - ANGGOTA 2]: Antarmuka Input Filter & Tampilan Hasil Search
+//   - [PROGRESS 6 - ANGGOTA 3]: Integrasi Menu Utama (src/index.ts), README, & Laporan
+// ============================================================
+
+// ------------------------------------------------------------
+// [PROGRESS 6 - ANGGOTA 1]
+// Tugas: Fungsi pencocokan kata kunci (case-insensitive) dan penyaringan array dengan filter()
+// ------------------------------------------------------------
+
+// Fungsi (ada 2 parameter + return boolean): Mencocokkan kata kunci pada judul, penulis, peminjam, atau ID
+export function cocokKataKunci(item: Peminjaman, kataKunci: string): boolean {
+  const kunci: string = kataKunci.trim().toLowerCase();
+  if (kunci === "") {
+    return true; // jika kata kunci kosong, cocok dengan semua data
+  }
+
+  // Pencarian tidak sensitif huruf besar/kecil (case-insensitive) dengan operator ||
+  return (
+    item.judulBuku.toLowerCase().includes(kunci) ||
+    item.penulis.toLowerCase().includes(kunci) ||
+    item.namaPeminjam.toLowerCase().includes(kunci) ||
+    String(item.id) === kunci
+  );
+}
+
+// Fungsi (ada 2 parameter + return Peminjaman[]): Menyaring data menggunakan metode array filter()
+export function filterPeminjaman(
+  data: Peminjaman[],
+  kriteria: KriteriaPencarian
+): Peminjaman[] {
+  return data.filter((item: Peminjaman) => {
+    const sesuaiKataKunci: boolean = cocokKataKunci(item, kriteria.kataKunci);
+    const sesuaiKategori: boolean =
+      kriteria.kategoriFilter === "" ||
+      item.kategori.toLowerCase() === kriteria.kategoriFilter.toLowerCase();
+    const sesuaiStatus: boolean =
+      kriteria.statusFilter === "" || item.status === kriteria.statusFilter;
+
+    // Harus memenuhi kata kunci DAN filter tambahan (operator &&)
+    return sesuaiKataKunci && sesuaiKategori && sesuaiStatus;
+  });
+}
+
+// ------------------------------------------------------------
+// [PROGRESS 6 - ANGGOTA 2]
+// Tugas: Fungsi utama Search interaktif (kata kunci + filter kategori & status)
+// ------------------------------------------------------------
+
+// Fungsi utama Search (async): Membaca kata kunci & filter lalu menampilkan hasil pencarian
+export async function cariPeminjaman(rl: readline.Interface): Promise<void> {
+  console.log("\n---------- CARI DATA PEMINJAMAN ----------");
+
+  // Penanganan data kosong sebelum pencarian
+  if (tanganiDataKosong(daftarPeminjaman)) {
+    return;
+  }
+
+  console.log("Petunjuk: Tekan Enter jika ingin melewati kata kunci atau filter tertentu.\n");
+
+  // --- Input Kata Kunci (judul buku / penulis / nama peminjam / ID) ---
+  const kataKunci: string = (
+    await rl.question("Kata kunci (judul/penulis/peminjam/ID, Enter = semua): ")
+  ).trim();
+
+  // --- Input Filter Kategori (opsional, validasi jika diisi) ---
+  tampilkanDaftarKategori();
+  let kategoriFilter: string = "";
+  let kategoriValid: boolean = false;
+  while (!kategoriValid) {
+    const inputKategori: string = await rl.question(
+      "Filter Kategori (ketik nama kategori, Enter = semua): "
+    );
+    if (inputKategori.trim() === "") {
+      kategoriValid = true;
+    } else if (!validasiKategori(inputKategori)) {
+      console.log("[ERROR] Kategori tidak valid! Pilih dari daftar di atas atau tekan Enter.");
+    } else {
+      kategoriFilter = normalisasiKategori(inputKategori);
+      kategoriValid = true;
+    }
+  }
+
+  // --- Input Filter Status (opsional, validasi jika diisi) ---
+  let statusFilter: StatusPinjam | "" = "";
+  let statusValid: boolean = false;
+  while (!statusValid) {
+    const inputStatus: string = await rl.question(
+      "Filter Status (1. Dipinjam / 2. Dikembalikan, Enter = semua): "
+    );
+    if (inputStatus.trim() === "") {
+      statusValid = true;
+    } else if (!validasiStatusPinjam(inputStatus)) {
+      console.log("[ERROR] Status tidak valid! Ketik 1, 2, Dipinjam, Dikembalikan, atau Enter.");
+    } else {
+      statusFilter = normalisasiStatusPinjam(inputStatus);
+      statusValid = true;
+    }
+  }
+
+  const kriteria: KriteriaPencarian = {
+    kataKunci: kataKunci,
+    kategoriFilter: kategoriFilter,
+    statusFilter: statusFilter,
+  };
+
+  if (kataKunci === "" && kategoriFilter === "" && statusFilter === "") {
+    console.log("\n[INFO] Tidak ada kata kunci/filter dipilih, menampilkan seluruh data.");
+  }
+
+  const hasil: Peminjaman[] = filterPeminjaman(daftarPeminjaman, kriteria);
+
+  // Penanganan jika tidak ada data yang cocok
+  if (hasil.length === 0) {
+    console.log(PESAN_HASIL_SEARCH_KOSONG);
+    console.log(
+      `Kriteria -> Kata kunci: "${kataKunci || "-"}" | Kategori: ${kategoriFilter || "Semua"} | Status: ${statusFilter || "Semua"}`
+    );
+    return;
+  }
+
+  console.log(`\n[HASIL] Ditemukan ${hasil.length} data peminjaman yang sesuai:`);
+  tampilkanSemuaPeminjaman(hasil);
 }

@@ -61,6 +61,16 @@
 
 ---
 
+### 6. Progress 6 — Implementasi Fitur Search & Integrasi Materi (7 Desember 2026)
+
+| No. | Nama Anggota | NIM | Akun GitHub | Branch Kerja | Tugas dan Tanggung Jawab (Progress 6) |
+|---|---|---|---|---|---|
+| 1 | Barhana Rossi Alfian | `263140701111036` | [`@lentch1`](https://github.com/lentch1) | `rossi` | Penambahan interface `KriteriaPencarian` & konstanta `PESAN_HASIL_SEARCH_KOSONG` di `src/data.ts`, implementasi `cocokKataKunci()` (*case-insensitive* pada judul/penulis/peminjam/ID) dan `filterPeminjaman()` menggunakan `.filter()` di `src/fungsi.ts`, serta pembaruan `README.md`. |
+| 2 | Khuludia Delavita Yuniar Santi | `263140701111059` | [`@delavitaa`](https://github.com/delavitaa) | `delavita` | Implementasi fungsi interaktif `cariPeminjaman(rl)` di `src/fungsi.ts`: input kata kunci, filter kategori (`KATEGORI_TERSEDIA`), filter status (`Dipinjam`/`Dikembalikan`), validasi filter, penampilan jumlah hasil, dan penanganan hasil kosong/data kosong. |
+| 3 | Tri Ardiansyah Putra | `263140701111049` | [`@triardiansyahputra`](https://github.com/triardiansyahputra) | `Tri` | Integrasi `cariPeminjaman(rl)` ke `case 5` menu utama di `src/index.ts`, verifikasi kelengkapan seluruh materi UTS & materi baru, pengujian skenario Search, serta pembaruan Bab I–III pada [`docs/UAS_T1D_Kelompok-09.docx`](./docs/UAS_T1D_Kelompok-09.docx). |
+
+---
+
 ## B. Proposal & Analisis Awal
 
 ### 1. Tema & Deskripsi Masalah
@@ -106,15 +116,15 @@ export interface Peminjaman {
 ### 2. Arsitektur Modular & Daftar Fitur
 Program dipisah menjadi 3 modul di dalam folder `src/` agar pembagian kerja tim lebih terstruktur:
 
-1. [`src/data.ts`](./src/data.ts) — Definisi tipe `StatusPinjam`, interface `Peminjaman`, konstanta (`TARIF_DENDA_PER_HARI`, `BATAS_DENDA_BERAT`, `JUMLAH_MENU`, `JUMLAH_SUBMENU_READ`, `PESAN_DATA_KOSONG`, `KATEGORI_TERSEDIA`, `STATUS_TERSEDIA`), dan 5 data awal (`daftarPeminjaman`).
-2. [`src/fungsi.ts`](./src/fungsi.ts) — Seluruh fungsi perhitungan, validasi, tampilan, dan operasi CRUD:
+1. [`src/data.ts`](./src/data.ts) — Definisi tipe `StatusPinjam`, interface `Peminjaman` & `KriteriaPencarian`, konstanta (`TARIF_DENDA_PER_HARI`, `BATAS_DENDA_BERAT`, `JUMLAH_MENU`, `JUMLAH_SUBMENU_READ`, `PESAN_DATA_KOSONG`, `PESAN_HASIL_SEARCH_KOSONG`, `KATEGORI_TERSEDIA`, `STATUS_TERSEDIA`), dan 5 data awal (`daftarPeminjaman`).
+2. [`src/fungsi.ts`](./src/fungsi.ts) — Seluruh fungsi perhitungan, validasi, tampilan, dan operasi CRUD + Search:
    - **Perhitungan & Ringkasan:** `hitungDenda`, `hitungTotalHariPinjam`, `formatKeterlambatan`, `hitungTotalDenda`, `hitungRataRataDenda`, `tampilkanRingkasan`.
    - **Validasi:** `validasiPilihanRentang`, `validasiPilihan`, `validasiTeksWajib`, `validasiAngkaPositif`, `validasiAngkaNonNegatif`, `validasiKategori`, `normalisasiKategori`, `validasiStatusPinjam`, `normalisasiStatusPinjam`.
    - **Create (Menu 1):** `buatIdBaru`, `tambahPeminjaman` (menggunakan `.push()`).
    - **Read (Menu 2):** `apakahDataKosong`, `tanganiDataKosong`, `tampilkanSemuaPeminjaman`, `cariPeminjamanById`, `tampilkanDetailPeminjaman`, `lihatDetailBerdasarkanId`, `lihatPeminjaman`.
    - **Update (Menu 3):** `cariIndeksById` (menggunakan `.findIndex()`), `mintaIdValid`, `mintaTeksOpsional`, `ubahPeminjaman`.
    - **Delete (Menu 4):** `konfirmasiYaTidak`, `hapusPeminjaman` (menggunakan `.splice()`).
-   - **Search (Menu 5):** Direncanakan pada Progress 6.
+   - **Search (Menu 5):** `cocokKataKunci` (*case-insensitive*), `filterPeminjaman` (menggunakan `.filter()`), `cariPeminjaman`.
 3. [`src/index.ts`](./src/index.ts) — Titik masuk aplikasi (`main()`), perulangan menu utama (`while`), validasi pilihan menu, dan `switch` pemanggil masing-masing fitur.
 
 ---

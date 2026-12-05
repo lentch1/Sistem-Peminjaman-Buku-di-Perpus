@@ -45,6 +45,18 @@ export const KATEGORI_TERSEDIA: string[] = [
 // ============================================================
 export const STATUS_TERSEDIA: StatusPinjam[] = ["Dipinjam", "Dikembalikan"];
 
+// ============================================================
+// [PROGRESS 6 - ANGGOTA 1] Struktur Kriteria & Konstanta Fitur Search
+// ============================================================
+export interface KriteriaPencarian {
+  kataKunci: string;              // kata kunci pencarian (judul, penulis, peminjam, atau ID)
+  kategoriFilter: string;         // filter kategori buku (kosong berarti semua kategori)
+  statusFilter: StatusPinjam | ""; // filter status peminjaman (kosong berarti semua status)
+}
+
+export const PESAN_HASIL_SEARCH_KOSONG: string =
+  "\n[INFO] Tidak ada data peminjaman yang cocok dengan kriteria pencarian.";
+
 // Array penampung seluruh data peminjaman (disimpan di memori)
 // Data awal (seed) berisi 5 data contoh
 export const daftarPeminjaman: Peminjaman[] = [
