@@ -838,8 +838,7 @@ export async function hapusPeminjaman(rl: readline.Interface): Promise<void> {
 }
 
 // ============================================================
-// FITUR SEARCH - Cari Data Peminjaman (Progress 6)
-// [PROGRESS 6 - Khulud
+// FITUR SEARCH - Cari Data Peminjaman [Progress 6]
 // Fungsi pencocokan kata kunci (case-insensitive) dan penyaringan array dengan filter()
 // ------------------------------------------------------------
 
