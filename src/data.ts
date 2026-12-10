@@ -17,6 +17,12 @@ export interface Peminjaman {
   status: StatusPinjam;  // status peminjaman saat ini
 }
 
+// ============================================================
+// [PROGRESS 7]
+// ============================================================
+export const NAMA_APLIKASI: string = "PERPUSTAKAAN - SISTEM PEMINJAMAN BUKU";
+export const VERSI_APLIKASI: string = "v1.0 (Final)";
+
 // Konstanta (const) untuk nilai tetap yang tidak berubah selama program berjalan
 export const TARIF_DENDA_PER_HARI: number = 1000; // denda Rp1.000 per hari terlambat
 export const BATAS_DENDA_BERAT: number = 7;       // lebih dari 7 hari dianggap terlambat berat

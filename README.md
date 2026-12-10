@@ -71,6 +71,16 @@
 
 ---
 
+### 7. Progress 7 — Finalisasi Program (Code Freeze), Laporan `.docx`, & README Final (11 Desember 2026)
+
+| No. | Nama Anggota | NIM | Akun GitHub | Branch Kerja | Tugas dan Tanggung Jawab (Progress 7) |
+|---|---|---|---|---|---|
+| 1 | Barhana Rossi Alfian | `263140701111036` | [`@lentch1`](https://github.com/lentch1) | `rossi` / `main` | Menambahkan metadata final (`NAMA_APLIKASI`, `VERSI_APLIKASI`) di `src/data.ts`, menyempurnakan `validasiKategori()` & `normalisasiKategori()` agar mendukung input nomor (`1`–`7`) maupun nama kategori, melakukan *merge* akhir PR ke `main` (*code freeze*), serta memfinalisasi `README.md`. |
+| 2 | Khuludia Delavita Yuniar Santi | `263140701111059` | [`@delavitaa`](https://github.com/delavitaa) | `delavita` | Melakukan *refactoring* kualitas kode (*code freeze*) di `src/fungsi.ts`: menghapus fungsi sementara `tampilkanFiturBelumTersedia`, mengekstrak helper `mintaKategoriOpsional()` & `mintaStatusOpsional()` agar tidak ada duplikasi di Update/Search, menyatukan `konfirmasiYaTidak()` pada Create & Delete, serta memperbarui header versi di `tampilkanMenu()`. |
+| 3 | Tri Ardiansyah Putra | `263140701111049` | [`@triardiansyahputra`](https://github.com/triardiansyahputra) | `Tri` | Menjalankan pengujian *end-to-end* seluruh fitur CRUD + Search dan kasus tepi pada `src/index.ts`, memfinalisasi seluruh Bab I–III dan daftar fungsi final pada [`docs/UAS_T1D_Kelompok-09.docx`](./docs/UAS_T1D_Kelompok-09.docx), serta menyiapkan materi presentasi & *live coding* tim. |
+
+---
+
 ## B. Proposal & Analisis Awal
 
 ### 1. Tema & Deskripsi Masalah
@@ -111,19 +121,24 @@ export interface Peminjaman {
   hariTerlambat: number; // jumlah hari keterlambatan, 0 jika tepat waktu
   status: StatusPinjam;  // "Dipinjam" | "Dikembalikan"
 }
+export interface KriteriaPencarian {
+  kataKunci: string;               // kata kunci (judul, penulis, peminjam, atau ID)
+  kategoriFilter: string;          // filter kategori buku (kosong = semua kategori)
+  statusFilter: StatusPinjam | ""; // filter status (kosong = semua status)
+}
 ```
 
 ### 2. Arsitektur Modular & Daftar Fitur
 Program dipisah menjadi 3 modul di dalam folder `src/` agar pembagian kerja tim lebih terstruktur:
 
-1. [`src/data.ts`](./src/data.ts) — Definisi tipe `StatusPinjam`, interface `Peminjaman` & `KriteriaPencarian`, konstanta (`TARIF_DENDA_PER_HARI`, `BATAS_DENDA_BERAT`, `JUMLAH_MENU`, `JUMLAH_SUBMENU_READ`, `PESAN_DATA_KOSONG`, `PESAN_HASIL_SEARCH_KOSONG`, `KATEGORI_TERSEDIA`, `STATUS_TERSEDIA`), dan 5 data awal (`daftarPeminjaman`).
+1. [`src/data.ts`](./src/data.ts) — Definisi tipe `StatusPinjam`, interface `Peminjaman` & `KriteriaPencarian`, konstanta (`NAMA_APLIKASI`, `VERSI_APLIKASI`, `TARIF_DENDA_PER_HARI`, `BATAS_DENDA_BERAT`, `JUMLAH_MENU`, `JUMLAH_SUBMENU_READ`, `PESAN_DATA_KOSONG`, `PESAN_HASIL_SEARCH_KOSONG`, `KATEGORI_TERSEDIA`, `STATUS_TERSEDIA`), dan 5 data awal (`daftarPeminjaman`).
 2. [`src/fungsi.ts`](./src/fungsi.ts) — Seluruh fungsi perhitungan, validasi, tampilan, dan operasi CRUD + Search:
-   - **Perhitungan & Ringkasan:** `hitungDenda`, `hitungTotalHariPinjam`, `formatKeterlambatan`, `hitungTotalDenda`, `hitungRataRataDenda`, `tampilkanRingkasan`.
-   - **Validasi:** `validasiPilihanRentang`, `validasiPilihan`, `validasiTeksWajib`, `validasiAngkaPositif`, `validasiAngkaNonNegatif`, `validasiKategori`, `normalisasiKategori`, `validasiStatusPinjam`, `normalisasiStatusPinjam`.
+   - **Perhitungan & Ringkasan:** `hitungDenda`, `hitungTotalHariPinjam`, `formatKeterlambatan`, `hitungTotalDenda`, `hitungRataRataDenda`, `tampilkanMenu`, `tampilkanRingkasan`.
+   - **Validasi & Helper Input:** `validasiPilihanRentang`, `validasiPilihan`, `validasiTeksWajib`, `validasiAngkaPositif`, `validasiAngkaNonNegatif`, `validasiKategori` (mendukung nomor `1`–`7` & nama kategori), `normalisasiKategori`, `validasiStatusPinjam`, `normalisasiStatusPinjam`, `mintaIdValid`, `mintaTeksOpsional`, `mintaKategoriOpsional`, `mintaStatusOpsional`, `konfirmasiYaTidak`.
    - **Create (Menu 1):** `buatIdBaru`, `tambahPeminjaman` (menggunakan `.push()`).
    - **Read (Menu 2):** `apakahDataKosong`, `tanganiDataKosong`, `tampilkanSemuaPeminjaman`, `cariPeminjamanById`, `tampilkanDetailPeminjaman`, `lihatDetailBerdasarkanId`, `lihatPeminjaman`.
-   - **Update (Menu 3):** `cariIndeksById` (menggunakan `.findIndex()`), `mintaIdValid`, `mintaTeksOpsional`, `ubahPeminjaman`.
-   - **Delete (Menu 4):** `konfirmasiYaTidak`, `hapusPeminjaman` (menggunakan `.splice()`).
+   - **Update (Menu 3):** `cariIndeksById` (menggunakan `.findIndex()`), `ubahPeminjaman`.
+   - **Delete (Menu 4):** `hapusPeminjaman` (menggunakan `.splice()`).
    - **Search (Menu 5):** `cocokKataKunci` (*case-insensitive*), `filterPeminjaman` (menggunakan `.filter()`), `cariPeminjaman`.
 3. [`src/index.ts`](./src/index.ts) — Titik masuk aplikasi (`main()`), perulangan menu utama (`while`), validasi pilihan menu, dan `switch` pemanggil masing-masing fitur.
 
@@ -152,3 +167,16 @@ Program dipisah menjadi 3 modul di dalam folder `src/` agar pembagian kerja tim 
    ```bash
    npx tsc --noEmit
    ```
+
+---
+
+## E. Checklist Kelengkapan Fitur & Materi UAS
+
+- **Menu Utama & Kasus Tepi:** Loop `while` sampai memilih `0` (Keluar), validasi pilihan menu tidak valid, penanganan data kosong (`tanganiDataKosong`), penanganan ID tidak ditemukan, serta pesan saat hasil Search kosong.
+- **CRUD + Search Lengkap:**
+  - **Create:** Input tervalidasi, nomor/nama kategori, ID unik otomatis, konfirmasi `y/n`, simpan dengan `.push()`.
+  - **Read:** Tabel seluruh data rapi + detail transaksi berdasarkan ID (total hari pinjam, minggu & hari keterlambatan, dan denda).
+  - **Update:** Tampilkan nilai lama terlebih dahulu, tekan `Enter` untuk mempertahankan nilai lama, validasi tetap berjalan pada kolom yang diubah.
+  - **Delete:** Tampilkan detail data, konfirmasi tegas `y/n`, hapus dengan `.splice()`.
+  - **Search:** Pencarian *case-insensitive* (judul, penulis, peminjam, ID) + filter kategori & status menggunakan `.filter()`.
+- **Materi UTS & Materi Baru:** Operator aritmatika (`+`, `-`, `*`, `/`, `%`), perbandingan (`>`, `<`, `>=`, `<=`, `===`, `!==`), logika (`&&`, `||`, `!`), compound (`+=`, `-=`, `*=`, `/=`), seleksi kondisi (`if`, `if/else`, *nested if* 3 tingkat, `switch`), 3 jenis pengulangan (`for`, `while`, `for...of`), operasi array (`push`, `findIndex`, `filter`, `splice`), serta fungsi bertipe dan modularisasi.

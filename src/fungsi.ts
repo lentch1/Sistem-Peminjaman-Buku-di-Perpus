@@ -7,6 +7,8 @@ import {
   StatusPinjam,
   Peminjaman,
   KriteriaPencarian,
+  NAMA_APLIKASI,
+  VERSI_APLIKASI,
   TARIF_DENDA_PER_HARI,
   BATAS_DENDA_BERAT,
   JUMLAH_MENU,
@@ -118,15 +120,21 @@ export function validasiAngkaPositif(input: string): boolean {
   return true;
 }
 
+// [PROGRESS 7 - ANGGOTA 1] Mendukung input nomor urut (1-7) maupun nama kategori
 // Fungsi (ada parameter + return boolean): validasi kategori buku (harus ada di daftar)
 export function validasiKategori(input: string): boolean {
+  const bersih: string = input.trim();
   // Cek apakah input kosong
-  if (input.trim() === "") {
+  if (bersih === "") {
     return false;
+  }
+  // Cek apakah input berupa nomor urut kategori (1 sampai KATEGORI_TERSEDIA.length)
+  if (validasiPilihanRentang(bersih, 1, KATEGORI_TERSEDIA.length)) {
+    return true;
   }
   // Periksa apakah input (tanpa memperhatikan huruf besar/kecil) ada di daftar kategori
   for (const kategori of KATEGORI_TERSEDIA) {
-    if (kategori.toLowerCase() === input.trim().toLowerCase()) {
+    if (kategori.toLowerCase() === bersih.toLowerCase()) {
       return true; // kategori ditemukan
     }
   }
@@ -135,12 +143,16 @@ export function validasiKategori(input: string): boolean {
 
 // Fungsi (ada parameter + return string): menormalisasi input kategori ke format yang benar
 export function normalisasiKategori(input: string): string {
+  const bersih: string = input.trim();
+  if (validasiPilihanRentang(bersih, 1, KATEGORI_TERSEDIA.length)) {
+    return KATEGORI_TERSEDIA[Number(bersih) - 1];
+  }
   for (const kategori of KATEGORI_TERSEDIA) {
-    if (kategori.toLowerCase() === input.trim().toLowerCase()) {
+    if (kategori.toLowerCase() === bersih.toLowerCase()) {
       return kategori; // kembalikan format yang benar (huruf kapital di awal)
     }
   }
-  return input.trim(); // fallback: kembalikan apa adanya
+  return bersih; // fallback: kembalikan apa adanya
 }
 
 // ============================================================
@@ -171,10 +183,11 @@ export function hitungRataRataDenda(data: Peminjaman[]): number {
 // FUNGSI TAMPILAN
 // ============================================================
 
+// [PROGRESS 7 - ANGGOTA 2] Menampilkan judul + versi final & membersihkan fungsi sementara
 // Fungsi (tanpa parameter + tanpa return/void): menampilkan daftar menu utama
 export function tampilkanMenu(): void {
   console.log("\n==============================================");
-  console.log("   PERPUSTAKAAN - SISTEM PEMINJAMAN BUKU");
+  console.log(`   ${NAMA_APLIKASI} ${VERSI_APLIKASI}`);
   console.log("==============================================");
   console.log("1. Tambah Data Peminjaman  (Create)");
   console.log("2. Lihat Data Peminjaman   (Read)");
@@ -199,11 +212,6 @@ export function tampilkanRingkasan(data: Peminjaman[]): void {
   const sudahKembali: number = data.length - jumlahDipinjam; // aritmatika -
   console.log(`Total data: ${data.length} | Dipinjam: ${jumlahDipinjam} | Dikembalikan: ${sudahKembali}`);
   console.log(`Total denda berjalan: Rp${hitungTotalDenda(data)} | Rata-rata: Rp${hitungRataRataDenda(data).toFixed(0)}`);
-}
-
-// Fungsi (ada parameter + void): pesan sementara untuk fitur yang belum dibuat
-export function tampilkanFiturBelumTersedia(namaFitur: string, progressKe: number): void {
-  console.log(`\n[INFO] Fitur ${namaFitur} akan diimplementasikan pada Progress ${progressKe}.`);
 }
 
 // ============================================================
@@ -325,10 +333,10 @@ export async function tambahPeminjaman(rl: readline.Interface): Promise<void> {
   console.log(`  Lama Pinjam    : ${dataBaru.lamaPinjam} hari`);
   console.log(`  Status         : ${dataBaru.status}`);
 
-  const konfirmasi: string = await rl.question("\nSimpan data ini? (y/n): ");
+  const setujuSimpan: boolean = await konfirmasiYaTidak(rl, "\nSimpan data ini? (y/n): ");
 
-  // Percabangan: hanya simpan jika pengguna menjawab 'y' atau 'Y'
-  if (konfirmasi.trim().toLowerCase() === "y") {
+  // Percabangan: hanya simpan jika pengguna menyetujui (y)
+  if (setujuSimpan) {
     // Tambahkan ke array menggunakan push
     daftarPeminjaman.push(dataBaru);
     console.log(`\n[SUKSES] Data peminjaman #${dataBaru.id} berhasil ditambahkan!`);
@@ -650,6 +658,45 @@ async function mintaTeksOpsional(
   }
 }
 
+// [PROGRESS 7] Helper bersama agar input kategori & status opsional tidak berulang
+async function mintaKategoriOpsional(
+  rl: readline.Interface,
+  promptTeks: string,
+  nilaiDefault: string
+): Promise<string> {
+  tampilkanDaftarKategori();
+  while (true) {
+    const inputKategori: string = await rl.question(promptTeks);
+    if (inputKategori.trim() === "") {
+      return nilaiDefault;
+    }
+    if (!validasiKategori(inputKategori)) {
+      console.log("[ERROR] Kategori tidak valid! Ketik nomor/nama kategori atau tekan Enter.");
+    } else {
+      return normalisasiKategori(inputKategori);
+    }
+  }
+}
+
+// Fungsi pembantu (async): Membaca status opsional (Enter = kembalikan nilaiDefault)
+async function mintaStatusOpsional(
+  rl: readline.Interface,
+  promptTeks: string,
+  nilaiDefault: StatusPinjam | ""
+): Promise<StatusPinjam | ""> {
+  while (true) {
+    const inputStatus: string = await rl.question(promptTeks);
+    if (inputStatus.trim() === "") {
+      return nilaiDefault;
+    }
+    if (!validasiStatusPinjam(inputStatus)) {
+      console.log("[ERROR] Status tidak valid! Ketik 1, 2, Dipinjam, Dikembalikan, atau Enter.");
+    } else {
+      return normalisasiStatusPinjam(inputStatus);
+    }
+  }
+}
+
 // Fungsi utama Update (async): Mengubah data peminjaman berdasarkan ID
 export async function ubahPeminjaman(rl: readline.Interface): Promise<void> {
   console.log("\n---------- UBAH DATA PEMINJAMAN ----------");
@@ -690,20 +737,11 @@ export async function ubahPeminjaman(rl: readline.Interface): Promise<void> {
     "[ERROR] Nama penulis tidak boleh hanya berisi spasi!"
   );
 
-  tampilkanDaftarKategori();
-  let kategoriBaru: string = dataLama.kategori;
-  let kategoriValid: boolean = false;
-  while (!kategoriValid) {
-    const inputKategori: string = await rl.question(`Kategori [${dataLama.kategori}]: `);
-    if (inputKategori === "") {
-      kategoriValid = true; // pertahankan kategori lama
-    } else if (!validasiKategori(inputKategori)) {
-      console.log("[ERROR] Kategori tidak valid! Pilih dari daftar di atas atau tekan Enter.");
-    } else {
-      kategoriBaru = normalisasiKategori(inputKategori);
-      kategoriValid = true;
-    }
-  }
+  const kategoriBaru: string = await mintaKategoriOpsional(
+    rl,
+    `Kategori [${dataLama.kategori}]: `,
+    dataLama.kategori
+  );
 
   const namaPeminjamBaru: string = await mintaTeksOpsional(
     rl,
@@ -745,21 +783,11 @@ export async function ubahPeminjaman(rl: readline.Interface): Promise<void> {
   }
 
   // --- Input Status Peminjaman (opsional, jika diisi harus Dipinjam / Dikembalikan) ---
-  let statusBaru: StatusPinjam = dataLama.status;
-  let statusValid: boolean = false;
-  while (!statusValid) {
-    const inputStatus: string = await rl.question(
-      `Status (1. Dipinjam / 2. Dikembalikan) [${dataLama.status}]: `
-    );
-    if (inputStatus === "") {
-      statusValid = true;
-    } else if (!validasiStatusPinjam(inputStatus)) {
-      console.log("[ERROR] Status tidak valid! Ketik 1, 2, Dipinjam, atau Dikembalikan.");
-    } else {
-      statusBaru = normalisasiStatusPinjam(inputStatus);
-      statusValid = true;
-    }
-  }
+  const statusBaru: StatusPinjam = (await mintaStatusOpsional(
+    rl,
+    `Status (1. Dipinjam / 2. Dikembalikan) [${dataLama.status}]: `,
+    dataLama.status
+  )) as StatusPinjam;
 
   // Bentuk objek hasil pembaruan dengan ID tetap sama
   const dataBaru: Peminjaman = {
@@ -899,39 +927,18 @@ export async function cariPeminjaman(rl: readline.Interface): Promise<void> {
   ).trim();
 
   // --- Input Filter Kategori (opsional, validasi jika diisi) ---
-  tampilkanDaftarKategori();
-  let kategoriFilter: string = "";
-  let kategoriValid: boolean = false;
-  while (!kategoriValid) {
-    const inputKategori: string = await rl.question(
-      "Filter Kategori (ketik nama kategori, Enter = semua): "
-    );
-    if (inputKategori.trim() === "") {
-      kategoriValid = true;
-    } else if (!validasiKategori(inputKategori)) {
-      console.log("[ERROR] Kategori tidak valid! Pilih dari daftar di atas atau tekan Enter.");
-    } else {
-      kategoriFilter = normalisasiKategori(inputKategori);
-      kategoriValid = true;
-    }
-  }
+  const kategoriFilter: string = await mintaKategoriOpsional(
+    rl,
+    "Filter Kategori (ketik nomor/nama kategori, Enter = semua): ",
+    ""
+  );
 
   // --- Input Filter Status (opsional, validasi jika diisi) ---
-  let statusFilter: StatusPinjam | "" = "";
-  let statusValid: boolean = false;
-  while (!statusValid) {
-    const inputStatus: string = await rl.question(
-      "Filter Status (1. Dipinjam / 2. Dikembalikan, Enter = semua): "
-    );
-    if (inputStatus.trim() === "") {
-      statusValid = true;
-    } else if (!validasiStatusPinjam(inputStatus)) {
-      console.log("[ERROR] Status tidak valid! Ketik 1, 2, Dipinjam, Dikembalikan, atau Enter.");
-    } else {
-      statusFilter = normalisasiStatusPinjam(inputStatus);
-      statusValid = true;
-    }
-  }
+  const statusFilter: StatusPinjam | "" = await mintaStatusOpsional(
+    rl,
+    "Filter Status (1. Dipinjam / 2. Dikembalikan, Enter = semua): ",
+    ""
+  );
 
   const kriteria: KriteriaPencarian = {
     kataKunci: kataKunci,

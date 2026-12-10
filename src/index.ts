@@ -26,6 +26,7 @@ import {
 
 // ============================================================
 // MENU UTAMA (PERULANGAN SAMPAI PENGGUNA MEMILIH KELUAR)
+// [PROGRESS 7] Finalisasi alur menu utama (CRUD + Search)
 // ============================================================
 
 async function main(): Promise<void> {
