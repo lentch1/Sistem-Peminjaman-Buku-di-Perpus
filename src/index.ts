@@ -13,7 +13,6 @@ import {
   validasiPilihan,
   tampilkanMenu,
   tampilkanRingkasan,
-  tampilkanFiturBelumTersedia,
   tambahPeminjaman,
   
   // [PROGRESS 4] Impor fitur Read
@@ -21,10 +20,13 @@ import {
   // [PROGRESS 5 - ANGGOTA 3] Impor fitur Update dan Delete
   ubahPeminjaman,
   hapusPeminjaman,
+  // [PROGRESS 6 - ANGGOTA 3] Impor fitur Search
+  cariPeminjaman,
 } from "./fungsi";
 
 // ============================================================
 // MENU UTAMA (PERULANGAN SAMPAI PENGGUNA MEMILIH KELUAR)
+// [PROGRESS 7] Finalisasi alur menu utama (CRUD + Search)
 // ============================================================
 
 async function main(): Promise<void> {
@@ -67,7 +69,8 @@ async function main(): Promise<void> {
         await hapusPeminjaman(rl);
         break;
       case 5:
-        tampilkanFiturBelumTersedia("Cari Data (Search)", 6);
+        // [PROGRESS 6 - ANGGOTA 3] FITUR SEARCH (Progress 6)
+        await cariPeminjaman(rl);
         break;
       case 0:
         berjalan = false; // hentikan perulangan menu
@@ -78,10 +81,8 @@ async function main(): Promise<void> {
         console.log("\n[ERROR] Menu tidak dikenali.");
     }
   }
-
-  rl.close(); // tutup antarmuka input setelah perulangan selesai
+    rl.close(); // tutup antarmuka input setelah perulangan selesai
 }
-
 // Menjalankan program fitur utama
 main();
 
