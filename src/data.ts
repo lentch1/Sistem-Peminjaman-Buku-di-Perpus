@@ -17,6 +17,12 @@ export interface Peminjaman {
   status: StatusPinjam;  // status peminjaman saat ini
 }
 
+// ============================================================
+// [PROGRESS 7]
+// ============================================================
+export const NAMA_APLIKASI: string = "PERPUSTAKAAN - SISTEM PEMINJAMAN BUKU";
+export const VERSI_APLIKASI: string = "v1.0 (Final)";
+
 // Konstanta (const) untuk nilai tetap yang tidak berubah selama program berjalan
 export const TARIF_DENDA_PER_HARI: number = 1000; // denda Rp1.000 per hari terlambat
 export const BATAS_DENDA_BERAT: number = 7;       // lebih dari 7 hari dianggap terlambat berat
@@ -41,9 +47,21 @@ export const KATEGORI_TERSEDIA: string[] = [
 ];
 
 // ============================================================
-// [PROGRESS 5 - ANGGOTA 1] Daftar Status Peminjaman Valid (Fitur Update)
+// [PROGRESS 5 Daftar Status Peminjaman Valid (Fitur Update)
 // ============================================================
 export const STATUS_TERSEDIA: StatusPinjam[] = ["Dipinjam", "Dikembalikan"];
+
+// ============================================================
+// [PROGRESS 6 Struktur Kriteria & Konstanta Fitur Search
+// ============================================================
+export interface KriteriaPencarian {
+  kataKunci: string;              // kata kunci pencarian (judul, penulis, peminjam, atau ID)
+  kategoriFilter: string;         // filter kategori buku (kosong berarti semua kategori)
+  statusFilter: StatusPinjam | ""; // filter status peminjaman (kosong berarti semua status)
+}
+
+export const PESAN_HASIL_SEARCH_KOSONG: string =
+  "\n[INFO] Tidak ada data peminjaman yang cocok dengan kriteria pencarian.";
 
 // Array penampung seluruh data peminjaman (disimpan di memori)
 // Data awal (seed) berisi 5 data contoh
