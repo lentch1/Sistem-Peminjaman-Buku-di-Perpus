@@ -78,10 +78,8 @@ async function main(): Promise<void> {
         console.log("\n[ERROR] Menu tidak dikenali.");
     }
   }
-
-  rl.close(); // tutup antarmuka input setelah perulangan selesai
+    rl.close(); // tutup antarmuka input setelah perulangan selesai
 }
-
 // Menjalankan program fitur utama
 main();
 
